@@ -1,0 +1,6 @@
+{
+  "name": "LOCKIN",
+  "description": "Student attendance calculator, leave simulator, and extended focus timer with compulsory pause breaks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
