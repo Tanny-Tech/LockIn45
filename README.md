@@ -66,6 +66,14 @@ npm run build
 NODE_ENV=production npm start
 ```
 
+### Deploy to Netlify
+This repository includes `netlify.toml` and `public/_redirects` preconfigured for Netlify:
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+- **Node version:** `22` (configured in `netlify.toml`)
+
+Connect your GitHub repository in Netlify and deploy directly, or run `npm run build` locally and upload the generated `dist/` folder.
+
 ---
 
 ## Project Structure
