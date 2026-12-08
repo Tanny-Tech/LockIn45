@@ -167,7 +167,7 @@ export function getStatusMeta(status: AttendanceStatus): StatusMeta {
       return {
         label: "no worries",
         title: "No Worries",
-        description: "Exceptional buffer above every institutional benchmark.",
+        description: "Plenty of breathing room above every attendance target.",
         accentHex: "#34D399",
         surfaceTint: "bg-teal-950/40",
         borderTint: "border-emerald-300/50",
@@ -176,7 +176,7 @@ export function getStatusMeta(status: AttendanceStatus): StatusMeta {
       return {
         label: "best",
         title: "Best Standing",
-        description: "High academic reliability with healthy leave flexibility.",
+        description: "Doing great — you have a comfortable leave cushion.",
         accentHex: "#38BDF8",
         surfaceTint: "bg-sky-950/40",
         borderTint: "border-sky-400/40",
@@ -184,8 +184,8 @@ export function getStatusMeta(status: AttendanceStatus): StatusMeta {
     case "normal":
       return {
         label: "normal",
-        title: "Normal Standing",
-        description: "Compliant with standard requirement; monitor leave margin closely.",
+        title: "On Track",
+        description: "Meeting the standard target; keep an eye on future leaves.",
         accentHex: "#10B981",
         surfaceTint: "bg-emerald-950/35",
         borderTint: "border-emerald-400/45",
@@ -193,8 +193,8 @@ export function getStatusMeta(status: AttendanceStatus): StatusMeta {
     case "danger":
       return {
         label: "danger",
-        title: "Danger Zone",
-        description: "Below normal threshold; consecutive attendance needed to recover.",
+        title: "Running Low",
+        description: "Below target — try not to miss your upcoming classes.",
         accentHex: "#F97316",
         surfaceTint: "bg-orange-950/45",
         borderTint: "border-orange-500/50",
@@ -202,8 +202,8 @@ export function getStatusMeta(status: AttendanceStatus): StatusMeta {
     case "critical":
       return {
         label: "critical",
-        title: "Critical Standing",
-        description: "Severe attendance deficit requiring immediate corrective attendance.",
+        title: "Needs Attention",
+        description: "Very low right now — attend your next classes regularly to catch up.",
         accentHex: "#EF4444",
         surfaceTint: "bg-red-950/50",
         borderTint: "border-red-500/55",

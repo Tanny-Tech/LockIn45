@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import fs from "fs";
+import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI, Type } from "@google/genai";
@@ -155,12 +156,58 @@ async function startServer() {
     }
   });
 
+  const httpServer = http.createServer(app);
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import("vite");
+    const disableHmr = process.env.DISABLE_HMR === "true";
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: !disableHmr,
+        ws: disableHmr ? false : { server: httpServer },
+      },
       appType: "spa",
     });
+    // Intercept /@vite/client to gracefully handle cloud sandbox WebSocket disconnects
+    app.use((req, res, next) => {
+      const url = req.url || "";
+      if (url.startsWith("/@vite/client")) {
+        const origEnd = res.end;
+        const chunks: Buffer[] = [];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (res as any).write = function (chunk: unknown, ...args: unknown[]) {
+          if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string));
+          return true;
+        };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (res as any).end = function (chunk: unknown, ...args: unknown[]) {
+          if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string));
+          let body = Buffer.concat(chunks).toString("utf8");
+          body = body.replace(
+            /reject\(\/\* @__PURE__ \*\/ new Error\("WebSocket closed without opened\."\)\);/g,
+            "resolve();"
+          );
+          body = body.replace(
+            /reject\(new Error\("WebSocket closed without opened\."\)\);/g,
+            "resolve();"
+          );
+          body = body.replace(
+            /transport\.connect\(createHMRHandler\(handleMessage\)\);/g,
+            "transport.connect(createHMRHandler(handleMessage)).catch(()=>{});"
+          );
+          body = body.replace(
+            /console\.error\(`\[vite\] failed to connect to websocket/g,
+            "console.debug(`[vite] failed to connect to websocket"
+          );
+          res.setHeader("Content-Length", Buffer.byteLength(body));
+          // @ts-expect-error express end signature
+          return origEnd.call(this, body, ...args);
+        };
+      }
+      next();
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, "dist");
@@ -172,7 +219,17 @@ async function startServer() {
     }
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(
+        `Port ${PORT} is already in use. Stop the other process or run with PORT=3001 npm run dev`
+      );
+      process.exit(1);
+    }
+    throw err;
+  });
+
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`LOCKIN server listening on http://localhost:${PORT}`);
   });
 }

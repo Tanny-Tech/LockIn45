@@ -2,6 +2,81 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (function () {
+        if (typeof window !== "undefined") {
+          var isCloudPreview =
+            window.location.hostname.includes("run.app") ||
+            window.location.hostname.includes("google") ||
+            window.location.hostname.includes("aistudio");
+
+          if (isCloudPreview && window.WebSocket) {
+            var RealWebSocket = window.WebSocket;
+            window.WebSocket = function (url, protocols) {
+              var isViteHmr =
+                protocols === "vite-hmr" ||
+                (Array.isArray(protocols) && protocols.indexOf("vite-hmr") !== -1);
+              if (isViteHmr) {
+                var target = new EventTarget();
+                target.readyState = 1;
+                target.send = function () {};
+                target.close = function () {
+                  target.readyState = 3;
+                  target.dispatchEvent(new Event("close"));
+                };
+                setTimeout(function () {
+                  target.dispatchEvent(new Event("open"));
+                }, 10);
+                return target;
+              }
+              return new RealWebSocket(url, protocols);
+            };
+            window.WebSocket.prototype = RealWebSocket.prototype;
+            window.WebSocket.CONNECTING = RealWebSocket.CONNECTING;
+            window.WebSocket.OPEN = RealWebSocket.OPEN;
+            window.WebSocket.CLOSING = RealWebSocket.CLOSING;
+            window.WebSocket.CLOSED = RealWebSocket.CLOSED;
+          }
+
+          function shouldIgnore(text) {
+            return (
+              typeof text === "string" &&
+              (text.includes("WebSocket closed without opened") ||
+                text.includes("failed to connect to websocket") ||
+                text.includes("vite:ws:disconnect"))
+            );
+          }
+
+          window.addEventListener("unhandledrejection", function (e) {
+            if (e && e.reason && shouldIgnore(e.reason.message || String(e.reason))) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          });
+
+          window.addEventListener("error", function (e) {
+            if (e && shouldIgnore(e.message || "")) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          });
+
+          var origConsoleError = console.error;
+          console.error = function () {
+            var msg = arguments[0];
+            if (
+              shouldIgnore(msg) ||
+              (typeof msg === "string" &&
+                msg.includes("[vite]") &&
+                shouldIgnore(arguments[1] || msg))
+            ) {
+              return;
+            }
+            return origConsoleError.apply(console, arguments);
+          };
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LOCKIN — Attendance Tracker &amp; Focus Timer</title>
     <meta
@@ -15,14 +90,19 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#050A0C" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LOCKIN" />
     <link
       rel="icon"
       type="image/png"
-      href="/assets/aistudio/Gemini_Generated_Image_w67d2dw67d2dw67d_15f58ca0.png"
+      href="/pwa-192x192.png"
     />
     <link
       rel="apple-touch-icon"
-      href="/assets/aistudio/Gemini_Generated_Image_w67d2dw67d2dw67d_15f58ca0.png"
+      href="/apple-touch-icon.png"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

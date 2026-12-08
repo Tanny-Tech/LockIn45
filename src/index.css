@@ -55,10 +55,155 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes lockinFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lockinPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lockin-enter {
+  animation: lockinFadeSlide 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lockin-pop {
+  animation: lockinPopIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lockin-press {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.lockin-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes lockinMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.lockin-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lockinMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.lockin-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.lockin-grid-pattern {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(52, 211, 153, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.05) 1px, transparent 1px);
+}
+
+@keyframes lockinGlowPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.04);
+  }
+}
+
+.lockin-glow {
+  animation: lockinGlowPulse 6s ease-in-out infinite;
+}
+
+/* Universal Apple-style 60fps icon zoom-in effects */
+.lucide,
+svg.lucide {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms ease,
+    opacity 180ms ease;
+  will-change: transform;
+}
+
+/* Zoom in icons when parent button, link, card, or interactive element is hovered */
+button:hover .lucide,
+button:hover svg.lucide,
+a:hover .lucide,
+a:hover svg.lucide,
+.group:hover .lucide,
+.group:hover svg.lucide,
+.lockin-press:hover .lucide,
+.lockin-press:hover svg.lucide,
+.lockin-glass:hover .lucide,
+.lockin-glass:hover svg.lucide {
+  transform: scale(1.15);
+}
+
+/* Direct hover on standalone icons or icon containers */
+.lucide:hover,
+svg.lucide:hover {
+  transform: scale(1.2);
+}
+
+/* Tactile press contraction */
+button:active .lucide,
+button:active svg.lucide,
+a:active .lucide,
+a:active svg.lucide,
+.lockin-press:active .lucide,
+.lockin-press:active svg.lucide {
+  transform: scale(0.92);
+}
+
+/* Brand logo icon zoom */
+.lockin-brand-icon {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+  will-change: transform;
+}
+
+button:hover .lockin-brand-icon,
+a:hover .lockin-brand-icon,
+.lockin-brand-icon:hover {
+  transform: scale(1.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .lockin-marquee-track {
+    animation: none !important;
+  }
+  .lucide,
+  svg.lucide,
+  .lockin-brand-icon {
+    transition: none !important;
+    transform: none !important;
   }
 }
